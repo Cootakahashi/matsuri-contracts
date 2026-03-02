@@ -1,0 +1,21 @@
+[workspace]
+members = [
+    "programs/*"
+]
+resolver = "2"
+
+[workspace.dependencies]
+anchor-lang = "0.32.1"
+anchor-spl = "0.32.1"
+# Pin to avoid edition2024 incompatibility with Solana BPF toolchain (Cargo 1.84.0)
+constant_time_eq = "=0.3.1"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+[profile.release.build-override]
+opt-level = 3
+incremental = false
+codegen-units = 1
+
