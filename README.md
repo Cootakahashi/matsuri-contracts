@@ -1,120 +1,124 @@
 <div align="center">
 
-# ⛩️ Matsuri Protocol
+# ⛩️ Matsuri Protocol — Design-Reference Contracts (Public Mirror)
 
 ### On-Chain Cultural Infrastructure for the Real World
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Solana](https://img.shields.io/badge/Solana-Mainnet-9945FF?logo=solana)](https://solana.com)
-[![Anchor](https://img.shields.io/badge/Anchor-0.30+-teal)](https://www.anchor-lang.com)
-[![Rust](https://img.shields.io/badge/Rust-1.75+-orange?logo=rust)](https://www.rust-lang.org)
+[![Status](https://img.shields.io/badge/status-design--reference-yellow)](#status--scope)
+[![Anchor](https://img.shields.io/badge/Anchor-0.32.1-teal)](https://www.anchor-lang.com)
+[![Rust](https://img.shields.io/badge/Rust-1.93.0-orange?logo=rust)](https://www.rust-lang.org)
 
-**Trustless reward logic, referral trees, halving schedules, and worship routing — all on-chain.**
-
-[Documentation](https://matsuri-protocol.github.io/contracts) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Security](#security)
+**Open, auditable reward logic, referral trees, halving schedules, and worship routing.**
 
 </div>
 
 ---
 
+## Status & scope
+
+> ⚠️ **Read this first.** This public repository is a **design-reference mirror** of three
+> earlier Matsuri Protocol contracts. **These contracts are NOT deployed to mainnet and are
+> NOT the current audit target.** They are preserved here, open-source, as the canonical
+> design reference for the protocol's **Phase 2** architecture.
+
+Matsuri Protocol's smart-contract security work is a **staged audit** with Hashlock:
+
+| Phase | Contracts | Where | Status |
+|---|---|---|---|
+| **Phase 1** (Aug 2026) | `matsuri-buyback` | private audit repo (shared with auditors on engagement) | **audit target** |
+| **Phase 1.5** (Q1 2027) | `matsuri-vesting` + `matsuri-distribution` | private audit repo | planned |
+| **Phase 2** (TBD) | Distribution Router + Buyback Splitter | to be designed, inheriting the patterns in this mirror | design |
+
+The three contracts in **this** repo (`matsuri-referral`, `matsuri-worship`,
+`matsuri-distribution`) are the Phase 2 design reference. `matsuri-distribution` will be
+**un-archived, polished, and audited in Phase 1.5**; `matsuri-referral` and `matsuri-worship`
+are Phase 2 reference only. The Phase 1 / Phase 1.5 audit code (`matsuri-buyback`,
+`matsuri-vesting`) lives in the private engagement repository and is not mirrored here.
+
+---
+
 ## What is Matsuri Protocol?
 
-Matsuri Protocol is a set of Solana smart contracts that power a **real-world cultural engagement economy**. It transforms physical visits to sacred sites, community participation, and cultural tourism into quantifiable, rewarded actions — all verified and settled on-chain.
+Matsuri Protocol is a set of Solana smart contracts that power a **real-world cultural
+engagement economy** — transforming physical visits to sacred sites, community participation,
+and cultural tourism into quantifiable, rewarded actions verified and settled on-chain.
 
-### The Three Pillars
+### The three contracts in this mirror
 
-| Program | Purpose | Key Innovation |
-|---------|---------|---------------|
+| Program | Purpose | Key idea |
+|---------|---------|----------|
 | **📣 matsuri-referral** | En-Mining (縁マイニング) | Hybrid scoring: breadth × depth × staking multiplier |
 | **⛩️ matsuri-worship** | Worship Routing Engine | Anti-overtourism: dynamic multipliers route visitors to hidden gems |
 | **📊 matsuri-distribution** | Halving Distribution | Bitcoin-inspired halving with epoch-based reward pools |
 
-### Why Open Source?
+### Why open source?
 
-Security through transparency, not obscurity. Every reward calculation, every referral tree mutation, every halving schedule is auditable by anyone. Our math modules are pure functions with zero side effects — designed to be formally verifiable.
+Security through transparency, not obscurity. Every reward calculation, every referral-tree
+mutation, every halving schedule is auditable by anyone. The math modules are pure functions
+with zero side effects — designed to be reviewable and testable in isolation.
 
 ---
 
-## Architecture
+## Architecture (design reference — not deployed)
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                  Solana Mainnet                       │
+│        Phase 2 design reference (NOT deployed)        │
 │                                                       │
 │  ┌──────────────────┐  ┌──────────────────┐          │
 │  │ matsuri-referral  │  │ matsuri-worship   │          │
-│  │                   │  │                   │          │
 │  │ • register_profile│  │ • register_site   │          │
 │  │ • record_action   │  │ • check_in        │          │
 │  │ • register_referral│ │ • update_multiplier│         │
 │  │ • stake_toku      │  │ • claim_rewards   │          │
-│  │ • claim_rewards   │  │ • deposit_beacon  │          │
 │  └────────┬─────────┘  └────────┬─────────┘          │
-│           │                      │                     │
 │           └──────────┬───────────┘                     │
 │                      ▼                                 │
 │           ┌──────────────────┐                         │
-│           │matsuri-distribution│                       │
-│           │                   │                        │
+│           │matsuri-distribution│  (→ Phase 1.5 target) │
 │           │ • advance_epoch   │                        │
 │           │ • register_miner  │                        │
-│           │ • update_score    │                        │
 │           │ • claim_distribution│                      │
 │           └──────────────────┘                         │
-│                      │                                 │
-│                      ▼                                 │
-│              ┌──────────────┐                          │
-│              │  MTC (SPL)   │                          │
-│              │  Token Mint  │                          │
-│              └──────────────┘                          │
 └─────────────────────────────────────────────────────┘
 ```
 
+The live MTC SPL token (mint `DRENpzmRWM4TwECrCPCfS1k5VBPmanhQg9bcCWP8EZXF`, 900M fixed
+supply, mint + freeze authority **revoked**) is a standard SPL Token — no custom on-chain code.
+
 ---
 
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
-- [Rust](https://rustup.rs/) 1.75+
+- [Rust](https://rustup.rs/) **1.93.0** (pinned via `rust-toolchain.toml`)
 - [Solana CLI](https://docs.solanalabs.com/cli/install) 1.18+
-- [Anchor](https://www.anchor-lang.com/docs/installation) 0.30+
+- [Anchor](https://www.anchor-lang.com/docs/installation) **0.32.1**
 - [Node.js](https://nodejs.org/) 18+ (for tests)
 
-### Build
+### Build & test
 
 ```bash
-git clone https://github.com/matsuri-protocol/contracts.git
-cd contracts
-anchor build
+git clone https://github.com/Cootakahashi/matsuri-contracts.git
+cd matsuri-contracts
+cargo build --release --workspace
+cargo test --workspace
+anchor build        # requires Solana CLI
 ```
 
-### Test
-
-```bash
-# Unit tests (Rust)
-cargo test
-
-# E2E tests (TypeScript)
-anchor test
-```
-
-### Deploy (Devnet)
-
-```bash
-solana config set --url devnet
-anchor deploy
-```
+These are design-reference contracts; **do not deploy to mainnet.**
 
 ---
 
-## Program Details
+## Program details
 
 ### 📣 En-Mining (`matsuri-referral`)
 
 A hybrid growth engine that rewards both *breadth* (referral network) and *depth* (economic impact).
 
-**Scoring Formula:**
+**Scoring formula:**
 ```
 S_final = S_raw × M_toku × B_title
 
@@ -130,7 +134,7 @@ where:
 
 Solves overtourism by dynamically adjusting mining rewards. Popular sites yield less; hidden gems yield more — naturally distributing visitors.
 
-**Reward Formula:**
+**Reward formula:**
 ```
 Reward = (daily_pool / visit_order) × dynamic_multiplier × tier_multiplier
 
@@ -141,7 +145,8 @@ tier_multiplier = { Major: 1×, Regional: 2×, Rural: 5×, Hidden: 10× }
 
 ### 📊 Halving Distribution (`matsuri-distribution`)
 
-Bitcoin-inspired halving schedule for sustainable token economics.
+Bitcoin-inspired halving schedule for sustainable token economics. **Phase 1.5 audit target** —
+will be un-archived and polished before its audit.
 
 **Instructions:** `initialize`, `register_miner`, `update_score`, `advance_epoch`, `claim_distribution`
 
@@ -151,54 +156,36 @@ Bitcoin-inspired halving schedule for sustainable token economics.
 
 | Principle | Implementation |
 |-----------|---------------|
-| **PDA-Only Vaults** | Token vaults controlled by Program Derived Addresses — no human key can drain them |
-| **Checked Arithmetic** | Every computation uses `checked_*` operations — overflow is impossible |
-| **Authority Separation** | Admin (multisig) ≠ Cranker (limited ops) ≠ User (self-custody) |
-| **Emergency Pause** | Admin can pause all programs instantly; cannot steal funds |
-| **Immutable Tokenomics** | Halving factor, total pool, epoch duration set once — immutable |
-| **Pure Math Modules** | Reward/scoring logic in isolated, testable `math.rs` — zero side effects |
+| **PDA-only vaults** | Token vaults controlled by Program Derived Addresses — no human key can drain them |
+| **Checked arithmetic** | Every computation uses `checked_*` operations — overflow returns an error |
+| **Authority separation** | Admin (multisig) ≠ Cranker (limited ops) ≠ User (self-custody) |
+| **Emergency pause** | Admin can pause instantly; cannot steal funds |
+| **Immutable tokenomics** | Halving factor, total pool, epoch duration set once — immutable |
+| **Pure math modules** | Reward/scoring logic in isolated, testable `math.rs` — zero side effects |
 
-### Audit Status
+### Audit status
 
-> 🔍 Internal review complete. Third-party audit planned for Q2 2026.
+> 🔍 **Staged Hashlock audit.** Phase 1 (`matsuri-buyback`): Aug 2026.
+> Phase 1.5 (`matsuri-vesting` + `matsuri-distribution`): Q1 2027.
+> The contracts in this mirror are Phase 2 design reference (and, for `matsuri-distribution`,
+> a Phase 1.5 target). They have not yet been independently audited.
 
 ---
 
-## Repository Structure
+## Repository structure
 
 ```
-contracts/
+matsuri-contracts/                  (this public mirror)
 ├── programs/
-│   ├── matsuri-referral/
-│   │   └── src/
-│   │       ├── lib.rs              # Program entrypoint
-│   │       ├── math.rs             # Pure scoring functions
-│   │       ├── constants.rs        # On-chain constants
-│   │       ├── errors.rs           # Custom error codes
-│   │       ├── state/              # Account definitions
-│   │       └── instructions/       # Instruction handlers
-│   ├── matsuri-worship/
-│   │   └── src/                    # (same structure)
-│   └── matsuri-distribution/
-│       └── src/                    # (same structure)
-├── tests/                          # E2E integration tests
-├── docs/                           # Protocol documentation
-├── Anchor.toml                     # Anchor configuration
-├── Cargo.toml                      # Rust workspace
-└── README.md                       # This file
+│   ├── matsuri-referral/           # Phase 2 design reference
+│   ├── matsuri-worship/            # Phase 2 design reference
+│   └── matsuri-distribution/       # Phase 1.5 audit target (to be polished)
+├── tests/
+├── docs/                           # protocol documentation
+├── Anchor.toml
+├── Cargo.toml
+└── README.md                       # this file
 ```
-
----
-
-## Contributing
-
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feat/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feat/amazing-feature`)
-5. Open a Pull Request
 
 ---
 
@@ -210,7 +197,7 @@ Licensed under [Apache License 2.0](LICENSE).
 
 <div align="center">
 
-**Built by [Matsuri Group](https://matsuri.group) · Powered by [Solana](https://solana.com)**
+**Built by Jon&Coo Inc. · Powered by [Solana](https://solana.com)**
 
 ⛩️ Where tradition meets technology.
 

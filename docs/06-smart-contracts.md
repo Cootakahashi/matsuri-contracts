@@ -8,13 +8,19 @@ title: ⚡ Smart Contracts
 
 > **Trustless by Design.**
 > All reward logic, referral trees, and halving schedules are enforced **on-chain** via auditable Rust programs.
-> Source code: [GitHub](https://github.com/matsuri-protocol/contracts)
+> Source code: [GitHub](https://github.com/Cootakahashi/matsuri-contracts)
+
+> ⚠️ **Design-reference status.** The three programs described on this page are **not yet
+> deployed to mainnet** and are **not** the current audit target. They are the protocol's
+> Phase 2 design reference. Security work proceeds as a **staged Hashlock audit**: Phase 1
+> audits `matsuri-buyback` (Aug 2026); Phase 1.5 audits `matsuri-vesting` + `matsuri-distribution`
+> (Q1 2027). `matsuri-distribution` (below) is the Phase 1.5 target.
 
 ---
 
 ## Overview
 
-Matsuri deploys **three Anchor (Rust) programs** on Solana, each handling a distinct pillar of the ecosystem:
+Matsuri's Phase 2 design comprises **three Anchor (Rust) programs**, each handling a distinct pillar of the ecosystem (design reference — not yet deployed):
 
 ```mermaid
 graph TB
